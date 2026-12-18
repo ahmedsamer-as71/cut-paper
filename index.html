@@ -135,6 +135,8 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
 /* ---------- map ---------- */
 .maprow{display:flex; gap:8px; align-items:flex-start; padding:4px 10px 10px}
 .mapwrap{background:#FAF9FA; padding:6px 4px 2px; position:relative; flex:1 1 66%; min-width:0; border-radius:10px}
+.maprow.solo .mapwrap{flex:1 1 100%}
+.maprow.solo .maplegend{display:none}
 .maplegend{flex:0 0 30%; min-width:100px; display:flex; flex-direction:column; gap:4px; padding-top:8px}
 .lg-row{display:flex; align-items:center; gap:5px; font-size:11.5px; line-height:1.25; flex-wrap:wrap}
 .lg-row .sw{width:11px;height:11px;border-radius:3px;border:1px solid #C8102E; flex:none}
@@ -246,7 +248,7 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
 }
 .btn.primary{background:var(--red); color:#fff}
 .btn.primary:active{background:var(--red-d)}
-.btn.ghost{background:#fff; color:var(--ink2); flex:0 0 52px; padding:0}
+.btn.ghost{background:#fff; color:var(--ink2); flex:0 0 auto; padding:0 15px; gap:7px; font-size:14.5px}
 .btn svg{width:20px;height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 
 /* ---------- modal ---------- */
@@ -273,6 +275,20 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
 .zoom-bar .btn{height:46px; flex:0 1 auto; padding:0 20px; background:#fff; color:var(--ink)}
 
 /* ---------- toast / busy ---------- */
+/* undo bar shown for a few seconds after a clear */
+.undobar{
+  position:fixed; inset-inline:14px; bottom:calc(78px + env(safe-area-inset-bottom));
+  z-index:72; background:#232330; color:#fff; border-radius:12px;
+  padding:8px 10px 8px 14px; font-size:13.5px; font-weight:600;
+  display:none; align-items:center; gap:12px; box-shadow:0 10px 30px rgba(0,0,0,.3);
+  max-width:532px; margin:0 auto;
+}
+.undobar.on{display:flex}
+.undobar span{flex:1}
+.undobtn{
+  background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.45);
+  border-radius:9px; padding:6px 12px; font:inherit; font-size:13px; font-weight:700;
+}
 .toast{
   position:fixed; inset-inline:14px; bottom:calc(78px + env(safe-area-inset-bottom));
   z-index:70; background:#232330; color:#fff; border-radius:12px; padding:11px 14px;
@@ -286,7 +302,21 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
 .busy div{background:#fff; border-radius:14px; padding:16px 22px; box-shadow:var(--sh); font-weight:700; font-size:14px; display:flex; gap:10px; align-items:center}
 .spin{width:18px;height:18px;border-radius:50%; border:2.5px solid var(--red-l); border-top-color:var(--red); animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}.toast{transition:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}/* undo bar shown for a few seconds after a clear */
+.undobar{
+  position:fixed; inset-inline:14px; bottom:calc(78px + env(safe-area-inset-bottom));
+  z-index:72; background:#232330; color:#fff; border-radius:12px;
+  padding:8px 10px 8px 14px; font-size:13.5px; font-weight:600;
+  display:none; align-items:center; gap:12px; box-shadow:0 10px 30px rgba(0,0,0,.3);
+  max-width:532px; margin:0 auto;
+}
+.undobar.on{display:flex}
+.undobar span{flex:1}
+.undobtn{
+  background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.45);
+  border-radius:9px; padding:6px 12px; font:inherit; font-size:13px; font-weight:700;
+}
+.toast{transition:none}}
 
 /* ---------- extras ---------- */
 .footnote{font-size:11.5px; color:var(--mut); text-align:center; padding:4px 10px 16px; line-height:1.7; margin:0}
@@ -352,7 +382,7 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
         <button class="mbtn" id="btnZoom" type="button" aria-label="تكبير الخريطة">⤢</button>
       </div>
     </div>
-    <div class="maprow">
+    <div class="maprow" id="mapRow">
       <div class="mapwrap">
         <div id="mapHost"></div>
       </div>
@@ -376,8 +406,9 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
     <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
     PDF ومشاركة
   </button>
-  <button class="btn ghost" id="btnBackup" type="button" aria-label="نسخة احتياطية">
-    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v5h-5"/></svg>
+  <button class="btn ghost" id="btnClear" type="button" aria-label="مسح كل البيانات">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9.5 7V4.6a.9.9 0 0 1 .9-.9h3.2a.9.9 0 0 1 .9.9V7"/><path d="M6.6 7l.8 12.3a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.4 7"/><path d="M10.4 10.8v5.6M13.6 10.8v5.6"/></svg>
+    <span>مسح</span>
   </button>
 </div>
 
@@ -399,21 +430,6 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
   </div>
 </div>
 
-<div class="modal" id="backupModal">
-  <div class="sheet">
-    <header><h3>نسخة احتياطية</h3><button class="iconbtn" id="btnCloseBackup" type="button" aria-label="إغلاق">×</button></header>
-    <div class="body">
-      <p>البيانات محفوظة على هذا الجهاز فقط تحت اسم <b>cutpaper_v1</b>، منفصلة تماماً عن أي تطبيق آخر.</p>
-      <p>تصدير نسخة احتياطية يحفظ الشغل في ملف <b>cutpaper-backup.json</b> يمكنك استعادته على أي جهاز.</p>
-      <div style="display:flex;gap:10px;margin-top:6px">
-        <button class="btn primary" id="btnExportBackup" type="button" style="height:46px">تصدير</button>
-        <button class="btn ghost" id="btnImportBackup" type="button" style="height:46px;flex:1;padding:0 16px">استيراد</button>
-      </div>
-      <input type="file" id="fileInput" accept="application/json,.json" hidden>
-    </div>
-  </div>
-</div>
-
 <div class="modal" id="zoomModal">
   <div class="zoom-sheet">
     <div class="zoom-canvas" id="zoomHost"></div>
@@ -424,6 +440,10 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
   </div>
 </div>
 
+<div class="undobar" id="undoBar" role="status">
+  <span>تم مسح البيانات</span>
+  <button class="undobtn" id="btnUndo" type="button">تراجع</button>
+</div>
 <div class="toast" id="toast"></div>
 <div class="busy" id="busy"><div><span class="spin"></span><span id="busyMsg">جاري التجهيز…</span></div></div>
 
@@ -865,21 +885,33 @@ if (typeof module !== 'undefined' && module.exports) {
     } catch (e) { return '#C8102E'; }
   })();
   var KEY = 'cutpaper_v1';
-  var APP_TAG = 'cutpaper';
   var state = load();
   var currentScene = null;
   var showCuts = false;
   var saveTimer = null;
+  var undoSnapshot = null, undoTimer = null;
 
   /* ------------------------------------------------------------------ state */
-  function newSheet() { return { w: 700, h: 1000, cw: 90, ch: 50, edge: 10, blade: 3, auto: true }; }
-  function defaults() { return { unit: 'cm', sheets: [newSheet()], active: 0 }; }
-  function num(v, d) { v = parseFloat(v); return (isFinite(v) && v >= 0) ? v : d; }
+  /* A sheet starts with no numbers in it. Nothing is prefilled and nothing is
+     put back on clear, so the app can never show a job he did not type. */
+  function blankSheet(auto) {
+    return { w: null, h: null, cw: null, ch: null, edge: null, blade: null, auto: auto !== false };
+  }
+  function newSheet() { return blankSheet(true); }
+  function defaults() { return { unit: 'cm', sheets: [blankSheet(true)], active: 0 }; }
+  function hasData() {
+    return state.sheets.some(function (s) {
+      return s.w != null || s.h != null || s.cw != null || s.ch != null ||
+        s.edge != null || s.blade != null;
+    });
+  }
+  function isBlank() { return !hasData(); }
+  function numOrNull(v) { var n = parseFloat(v); return (isFinite(n) && n >= 0) ? n : null; }
   function norm(x) {
     x = x || {};
     return {
-      w: num(x.w, 700), h: num(x.h, 1000), cw: num(x.cw, 90), ch: num(x.ch, 50),
-      edge: num(x.edge, 0), blade: num(x.blade, 0), auto: x.auto !== false
+      w: numOrNull(x.w), h: numOrNull(x.h), cw: numOrNull(x.cw), ch: numOrNull(x.ch),
+      edge: numOrNull(x.edge), blade: numOrNull(x.blade), auto: x.auto !== false
     };
   }
   function load() {
@@ -898,13 +930,22 @@ if (typeof module !== 'undefined' && module.exports) {
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+      try {
+        /* A blank job is not stored at all: the draft key is removed, so what
+           he typed is really gone from the device, not just hidden on screen. */
+        if (!hasData()) localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) { /* private mode */ }
     }, 120);
   }
   function sheet() { return state.sheets[state.active] || state.sheets[0]; }
   function specs() {
     return state.sheets.map(function (s) {
-      return { sheetW: s.w, sheetH: s.h, cutW: s.cw, cutH: s.ch, edge: s.edge, blade: s.blade, autoRotate: s.auto };
+      return {
+        sheetW: s.w, sheetH: s.h, cutW: s.cw, cutH: s.ch,
+        edge: (s.edge == null ? 0 : s.edge), blade: (s.blade == null ? 0 : s.blade),
+        autoRotate: s.auto
+      };
     });
   }
   function $(id) { return document.getElementById(id); }
@@ -915,7 +956,10 @@ if (typeof module !== 'undefined' && module.exports) {
     if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
     return s;
   }
-  function len(mm) { return state.unit === 'cm' ? trim(mm / 10, 2) : trim(mm, 1); }
+  function len(mm) {
+    if (mm == null || !isFinite(mm)) return '';
+    return state.unit === 'cm' ? trim(mm / 10, 2) : trim(mm, 1);
+  }
   function unitTxt() { return state.unit === 'cm' ? 'سم' : 'مم'; }
   function pct(v) {
     var d = (Math.abs(v - Math.round(v)) < 1e-9) ? 0 : 2;
@@ -1031,13 +1075,21 @@ if (typeof module !== 'undefined' && module.exports) {
   function numField(key) {
     var i = document.createElement('input');
     i.type = 'text'; i.inputMode = 'decimal'; i.className = 'numin';
-    i.value = len(sheet()[key]);
+    var v0 = sheet()[key];
+    i.value = (v0 == null) ? '' : len(v0);
+    i.placeholder = '—';
     i.setAttribute('aria-label', key);
     i.addEventListener('input', function () {
-      sheet()[key] = parseInp(i.value);
+      var raw = i.value.trim();
+      /* Emptying the box empties the value: it must not fall back to 0 or to
+         any default, or a cleared field would quietly become a number. */
+      sheet()[key] = (raw === '') ? null : parseInp(raw);
       save(); updateResults(); renderMap();
     });
-    i.addEventListener('blur', function () { i.value = len(sheet()[key]); });
+    i.addEventListener('blur', function () {
+      var v = sheet()[key];
+      i.value = (v == null) ? '' : len(v);
+    });
     i.addEventListener('focus', function () { i.select(); });
     return i;
   }
@@ -1125,10 +1177,18 @@ if (typeof module !== 'undefined' && module.exports) {
     var on = !!sheet().auto;
 
     if (!p || !p.ok) {
-      strip.style.display = 'none';
+      /* Cleared: the result reads 0 with dashes, never a default job. */
+      var blankNow = isBlank();
+      strip.style.display = blankNow ? 'flex' : 'none';
       rot.style.display = 'none';
       empty.style.display = 'block';
       empty.innerHTML = reasonHtml(p);
+      if (blankNow) {
+        $('num').textContent = '0';
+        $('gridVal').textContent = '';
+        $('mediaVal').textContent = '—';
+        $('wasteVal').textContent = '—';
+      }
     } else {
       strip.style.display = 'flex';
       rot.style.display = 'flex';
@@ -1174,6 +1234,10 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function reasonHtml(p) {
+    if (isBlank()) {
+      return '<b>اكتب مقاس الفرخ ومقاس القطعة</b>' +
+        '<span>النتيجة وخريطة القص تظهران هنا</span>';
+    }
     var r = p ? p.reason : 'sheet';
     var msg, hint = '';
     if (r === 'sheet') msg = 'أدخل مقاس الفرخ';
@@ -1201,7 +1265,9 @@ if (typeof module !== 'undefined' && module.exports) {
     var p = computeJob(specs()).plans[state.active];
     var host = $('mapHost');
     if (!p || !p.ok) {
-      host.innerHTML = '<div class="empty" style="padding:34px 16px">لا توجد خريطة بعد</div>';
+      if ($('mapRow')) $('mapRow').classList.add('solo');
+      host.innerHTML = '<div class="empty" style="padding:34px 16px">' +
+        (isBlank() ? 'خريطة القص تظهر بعد كتابة المقاسات' : 'لا توجد خريطة بعد') + '</div>';
       if ($('mapLegend')) $('mapLegend').innerHTML = '';
       currentScene = null;
       return;
@@ -1213,6 +1279,7 @@ if (typeof module !== 'undefined' && module.exports) {
       heightLabel: L(len(p.spec.H / 100)) + ' ' + unitTxt(),
       pieceLabel: ''
     }));
+    if ($('mapRow')) $('mapRow').classList.remove('solo');
     currentScene = { scene: scene, plan: p };
     host.innerHTML = renderSvgScene(scene);
     var svg = host.querySelector('svg');
@@ -1503,30 +1570,50 @@ if (typeof module !== 'undefined' && module.exports) {
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
   }
 
-  /* ---------------------------------------------------------------- backup */
-  function exportBackup() {
-    var payload = { app: APP_TAG, version: 1, savedAt: new Date().toISOString(), state: state };
-    var blob = new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' });
-    download(blob, 'cutpaper-backup-' + stamp() + '.json');
-    toast('تم تصدير النسخة الاحتياطية');
+  /* ----------------------------------------------------------------- clear */
+  /* His button: one press empties every number he typed, drops every extra
+     sheet, and removes the saved draft from the device. No dialog, and no
+     defaults put back: the app ends up blank. An undo sits in the same bar
+     for a few seconds, so a stray tap cannot cost him a job he just typed. */
+  function clearAll() {
+    var keepAuto = !!sheet().auto;
+    undoSnapshot = JSON.parse(JSON.stringify(state));
+    state = { unit: state.unit, sheets: [blankSheet(keepAuto)], active: 0 };
+    showCuts = false;
+    var cuts = $('btnCuts');
+    if (cuts) { cuts.classList.remove('on'); cuts.setAttribute('aria-pressed', 'false'); }
+    try { localStorage.removeItem(KEY); } catch (e) { /* private mode */ }
+    renderAll();
+    showUndo();
   }
-  function importBackup(file) {
-    var r = new FileReader();
-    r.onload = function () {
-      try {
-        var o = JSON.parse(String(r.result));
-        if (!o || o.app !== APP_TAG || !o.state || !Array.isArray(o.state.sheets) || !o.state.sheets.length) {
-          toast('هذا الملف ليس نسخة احتياطية من Cut Paper'); return;
-        }
-        state = {
-          unit: o.state.unit === 'mm' ? 'mm' : 'cm',
-          sheets: o.state.sheets.slice(0, 12).map(norm),
-          active: 0
-        };
-        save(); renderAll(); toast('تم استيراد النسخة الاحتياطية');
-      } catch (e) { toast('تعذّر قراءة الملف'); }
-    };
-    r.readAsText(file);
+  function showUndo() {
+    var bar = $('undoBar');
+    if (!bar) return;
+    bar.classList.add('on');
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(hideUndo, 7000);
+    /* The bar must never sit between him and a field: the first tap anywhere
+       else closes it, and that tap still reaches the page. */
+    setTimeout(function () { document.addEventListener('pointerdown', outsideTap, true); }, 0);
+  }
+  function outsideTap(e) {
+    var bar = $('undoBar');
+    if (bar && e.target && bar.contains(e.target)) return;
+    undoSnapshot = null;
+    hideUndo();
+  }
+  function hideUndo() {
+    var bar = $('undoBar');
+    if (bar) bar.classList.remove('on');
+    clearTimeout(undoTimer);
+    document.removeEventListener('pointerdown', outsideTap, true);
+  }
+  function undoClear() {
+    hideUndo();
+    if (!undoSnapshot) return;
+    state = undoSnapshot;
+    undoSnapshot = null;
+    save(); renderAll();
   }
 
   /* ------------------------------------------------------------------- misc */
@@ -1557,15 +1644,8 @@ if (typeof module !== 'undefined' && module.exports) {
     $('helpModal').addEventListener('click', function (e) { if (e.target === $('helpModal')) $('helpModal').classList.remove('on'); });
 
     $('btnPdf').addEventListener('click', exportPdf);
-    $('btnBackup').addEventListener('click', function () { $('backupModal').classList.add('on'); });
-    $('btnCloseBackup').addEventListener('click', function () { $('backupModal').classList.remove('on'); });
-    $('backupModal').addEventListener('click', function (e) { if (e.target === $('backupModal')) $('backupModal').classList.remove('on'); });
-    $('btnExportBackup').addEventListener('click', exportBackup);
-    $('btnImportBackup').addEventListener('click', function () { $('fileInput').click(); });
-    $('fileInput').addEventListener('change', function (e) {
-      if (e.target.files && e.target.files[0]) importBackup(e.target.files[0]);
-      e.target.value = '';
-    });
+    $('btnClear').addEventListener('click', clearAll);
+    $('btnUndo').addEventListener('click', undoClear);
 
     $('btnCuts').addEventListener('click', function () {
       showCuts = !showCuts;
@@ -1606,6 +1686,15 @@ if (typeof module !== 'undefined' && module.exports) {
       return Promise.all(jobs).then(function (pages) { return buildPdf(pages); });
     },
     plan: function () { return computeJob(specs()).plans[state.active]; },
+    clear: function () { clearAll(); },
+    blank: function () { return isBlank(); },
+    fields: function () {
+      var s = sheet();
+      return { w: s.w, h: s.h, cw: s.cw, ch: s.ch, edge: s.edge, blade: s.blade, auto: s.auto,
+        sheets: state.sheets.length, stored: (function () {
+          try { return localStorage.getItem(KEY); } catch (e) { return 'x'; }
+        })() };
+    },
     draw: function (ctx, scene, box, s) { drawSceneCanvas(ctx, scene, box, s); }
   };
 
