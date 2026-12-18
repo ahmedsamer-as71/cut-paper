@@ -1,6 +1,10 @@
-/* Cut Paper service worker - offline shell only, no network calls. */
-const CACHE = 'cutpaper-v5';
-const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png',
+/* Cut Paper service worker.
+   Navigation requests are network-first: an installed copy must never serve an
+   old index.html after a deploy. Everything else stays cache-first so the app
+   keeps working with no connection at all. */
+const CACHE = 'cutpaper-v6';
+const SHELL = './index.html';
+const ASSETS = ['./', SHELL, './manifest.json', './icons/icon-192.png',
   './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,14 +18,36 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+
+  /* The page itself: try the network first, so a new build shows up on the
+     next open. Offline, fall back to the cached shell - the app is complete in
+     one file, so it still works fully with no connection. */
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(SHELL, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(SHELL, { ignoreSearch: true })
+        .then((hit) => hit || caches.match('./', { ignoreSearch: true })))
+    );
+    return;
+  }
+
+  /* Everything else (icons, manifest): cache-first, filled from the network
+     the first time and kept for offline use. */
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
-      }).catch(() => caches.match('./index.html'));
+      }).catch(() => caches.match(SHELL));
     })
   );
 });
