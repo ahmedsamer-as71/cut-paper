@@ -91,7 +91,7 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
   background:var(--card); border-radius:var(--r); box-shadow:var(--sh);
   margin-bottom:12px; overflow:hidden;
 }
-.card-h{display:flex; align-items:center; gap:8px; padding:12px 14px 0}
+.card-h{display:flex; align-items:center; gap:8px; padding:12px 14px 6px}
 .card-h h2{margin:0; font-size:13px; font-weight:700; color:var(--ink2); letter-spacing:.2px}
 .card-b{padding:12px 14px 14px}
 
@@ -133,7 +133,23 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
 .empty b{display:block; color:var(--ink2); font-size:14.5px; margin-bottom:4px}
 
 /* ---------- map ---------- */
-.mapwrap{background:#FAF9FA; padding:6px 4px 0; position:relative}
+.maprow{display:flex; gap:8px; align-items:flex-start; padding:4px 10px 10px}
+.mapwrap{background:#FAF9FA; padding:6px 4px 2px; position:relative; flex:1 1 66%; min-width:0; border-radius:10px}
+.maplegend{flex:0 0 30%; min-width:100px; display:flex; flex-direction:column; gap:4px; padding-top:8px}
+.lg-row{display:flex; align-items:center; gap:5px; font-size:11.5px; line-height:1.25; flex-wrap:wrap}
+.lg-row .sw{width:11px;height:11px;border-radius:3px;border:1px solid #C8102E; flex:none}
+.lg-n{font-weight:700; color:var(--ink2); white-space:nowrap}
+.lg-d{font-size:10.5px; color:var(--mut); white-space:nowrap}
+.lg-t{font-size:9.5px; color:var(--mut); background:#F1EFF3; border-radius:6px; padding:0 4px; white-space:nowrap}
+.lg-tot,.lg-wst{justify-content:space-between; border-top:1px solid var(--line2); padding-top:4px; margin-top:2px; flex-wrap:nowrap}
+.lg-tot span,.lg-wst span{color:var(--mut); font-size:11px; white-space:nowrap}
+.lg-tot b{font-size:14px; color:var(--ink); direction:ltr}
+.lg-wst b{font-size:12.5px; color:var(--accent); direction:ltr}
+.lg-key{display:flex; gap:8px; flex-wrap:wrap; font-size:10px; color:var(--mut); margin-top:4px}
+.lg-key span{display:inline-flex; align-items:center; gap:4px}
+.lg-key .sw{width:10px;height:10px;border-radius:3px;border:1px solid #D2C8D8; flex:none}
+.lg-key .sw.off{background:#E4DCE8}
+.lg-key .sw.edg{background:#F3EFF5; border-color:#D9D3DD}
 .mapwrap svg{display:block; width:100%; height:auto; touch-action:pan-y}
 .legend{
   display:flex; gap:12px; flex-wrap:wrap; padding:8px 14px 12px;
@@ -145,7 +161,7 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
 .mbtn.on{background:var(--red); color:#fff; border-color:var(--red)}
 .legend .l-o{background:#E4DCE8}
 .legend .l-e{background:#F3EFF5; border:1px solid #D9D3DD}
-.mapbtns{position:absolute; inset-inline-start:10px; top:10px; display:flex; gap:6px}
+.mapbtns{display:flex; gap:6px; flex:none}
 .mbtn{
   width:34px;height:34px;border-radius:10px; background:rgba(255,255,255,.92);
   border:1px solid var(--line); display:grid;place-items:center; color:var(--ink2);
@@ -326,28 +342,30 @@ main{max-width:560px; margin:0 auto; padding:12px 14px 0}
     <div class="jobline" id="jobLine" style="display:none"></div>
   </section>
 
+  <section class="card" id="mapCard">
+    <div class="card-h">
+      <h2>خريطة القص</h2>
+      <span class="chip grey" id="mapChip">—</span>
+      <div class="spacer"></div>
+      <div class="mapbtns">
+        <button class="mbtn" id="btnCuts" type="button" aria-label="خطوط القص" aria-pressed="false" title="خطوط القص">⌗</button>
+        <button class="mbtn" id="btnZoom" type="button" aria-label="تكبير الخريطة">⤢</button>
+      </div>
+    </div>
+    <div class="maprow">
+      <div class="mapwrap">
+        <div id="mapHost"></div>
+      </div>
+      <div class="maplegend" id="mapLegend"></div>
+    </div>
+  </section>
+
   <section class="setcard">
     <div class="set-h">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       <span>الإعدادات</span>
     </div>
     <div id="setBody" class="rows"></div>
-  </section>
-
-  <section class="card">
-    <div class="card-h"><h2>خريطة القص</h2><div class="spacer"></div><span class="chip grey" id="mapChip">—</span></div>
-    <div class="mapwrap">
-      <div class="mapbtns">
-        <button class="mbtn" id="btnCuts" type="button" aria-label="خطوط القص" aria-pressed="false" title="خطوط القص">⌗</button>
-        <button class="mbtn" id="btnZoom" type="button" aria-label="تكبير الخريطة">⤢</button>
-      </div>
-      <div id="mapHost"></div>
-    </div>
-    <div class="legend">
-      <span><i class="l-p"></i>قطعة</span>
-      <span><i class="l-o"></i>فائض</span>
-      <span><i class="l-e"></i>حافة مقصوصة</span>
-    </div>
   </section>
 
   <p class="footnote">القص شبكي مستقيم: تُقص الحافة أولاً، ثم تُقص القطع ويأخذ كل قص سمك الشفرة بينها.</p>
@@ -510,13 +528,25 @@ function collect(node, x, y, w, h, cw, ch, k, out) {
   });
   var half = k / 2;
   if (node.d === 'A') {
-    if (w > node.pw) out.cuts.push({ x1: x + node.pw + half, y1: y, x2: x + node.pw + half, y2: y + h, o: 'v' });
-    if (h > node.ph) out.cuts.push({ x1: x, y1: y + node.ph + half, x2: x + node.pw, y2: y + node.ph + half, o: 'h' });
+    if (w > node.pw) out.cuts.push({
+      o: 'v', at: x + node.pw, s0: y, s1: y + h, k: k,
+      x1: x + node.pw + half, y1: y, x2: x + node.pw + half, y2: y + h
+    });
+    if (h > node.ph) out.cuts.push({
+      o: 'h', at: y + node.ph, s0: x, s1: x + node.pw, k: k,
+      x1: x, y1: y + node.ph + half, x2: x + node.pw, y2: y + node.ph + half
+    });
     if (node.rw > 0) collect(node.s1, x + node.pw + k, y, node.rw, h, cw, ch, k, out);
     if (node.bh > 0) collect(node.s2, x, y + node.ph + k, node.pw, node.bh, cw, ch, k, out);
   } else {
-    if (h > node.ph) out.cuts.push({ x1: x, y1: y + node.ph + half, x2: x + w, y2: y + node.ph + half, o: 'h' });
-    if (w > node.pw) out.cuts.push({ x1: x + node.pw + half, y1: y, x2: x + node.pw + half, y2: y + node.ph, o: 'v' });
+    if (h > node.ph) out.cuts.push({
+      o: 'h', at: y + node.ph, s0: x, s1: x + w, k: k,
+      x1: x, y1: y + node.ph + half, x2: x + w, y2: y + node.ph + half
+    });
+    if (w > node.pw) out.cuts.push({
+      o: 'v', at: x + node.pw, s0: y, s1: y + node.ph, k: k,
+      x1: x + node.pw + half, y1: y, x2: x + node.pw + half, y2: y + node.ph
+    });
     if (node.bh > 0) collect(node.s1, x, y + node.ph + k, w, node.bh, cw, ch, k, out);
     if (node.rw > 0) collect(node.s2, x + node.pw + k, y, node.rw, node.ph, cw, ch, k, out);
   }
@@ -564,7 +594,9 @@ function computePlanRaw(spec) {
   for (i = 0; i < out.pieces.length; i++) { out.pieces[i].x += e; out.pieces[i].y += e; }
   for (i = 0; i < out.offcuts.length; i++) { out.offcuts[i].x += e; out.offcuts[i].y += e; }
   for (i = 0; i < out.cuts.length; i++) {
-    out.cuts[i].x1 += e; out.cuts[i].x2 += e; out.cuts[i].y1 += e; out.cuts[i].y2 += e;
+    var ct = out.cuts[i];
+    ct.x1 += e; ct.x2 += e; ct.y1 += e; ct.y2 += e;
+    ct.at += e; ct.s0 += e; ct.s1 += e;
   }
 
   // how many pieces in each orientation
@@ -589,7 +621,7 @@ function computePlanRaw(spec) {
   var used = count * cw * ch;
   var sheetArea = W * H;
 
-  return {
+  var result = {
     ok: true,
     spec: base,
     usable: { w: Wu, h: Hu },
@@ -611,6 +643,100 @@ function computePlanRaw(spec) {
     fillPct: used / sheetArea * 100,
     states: run.states
   };
+
+  // proof: the cut sequence must be executable as straight full-length cuts
+  var proof = verifyGuillotine(result);
+  result.proof = proof;
+  if (!proof.ok) {
+    result.ok = false;
+    result.reason = 'invalid';
+    result.proofReason = proof.reason;
+  }
+  return result;
+}
+
+/* Replay the cut sequence on the sheet and prove the layout is cuttable.
+   Every cut must land inside exactly one piece of material and run from one
+   edge of it to the opposite edge - a straight, full-length cut. After the
+   last cut the remaining blocks must be exactly the pieces plus the leftover
+   blocks, so nothing is left over that would need a stepped or partial cut.
+   Rectangles are bucketed by their span so the check stays linear. */
+function verifyGuillotine(plan) {
+  var e = plan.spec.e, k = plan.spec.k;
+  var cuts = plan.cuts || [];
+  var rects = new Map();
+  var buckets = new Map();
+  var nextId = 1;
+
+  function bucketKey(o, a, b) { return o + a + ':' + b; }
+  function addBucket(key, id) {
+    var b = buckets.get(key);
+    if (!b) { b = new Set(); buckets.set(key, b); }
+    b.add(id);
+  }
+  function dropBucket(key, id) {
+    var b = buckets.get(key);
+    if (b) b.delete(id);
+  }
+  function addRect(r) {
+    var id = nextId++;
+    rects.set(id, r);
+    addBucket(bucketKey('v', r.y, r.y + r.h), id);
+    addBucket(bucketKey('h', r.x, r.x + r.w), id);
+    return id;
+  }
+  function dropRect(id, r) {
+    rects.delete(id);
+    dropBucket(bucketKey('v', r.y, r.y + r.h), id);
+    dropBucket(bucketKey('h', r.x, r.x + r.w), id);
+  }
+
+  addRect({ x: e, y: e, w: plan.usable.w, h: plan.usable.h });
+
+  for (var ci = 0; ci < cuts.length; ci++) {
+    var c = cuts[ci];
+    var bucket = buckets.get(bucketKey(c.o, c.s0, c.s1));
+    var hitId = -1, hitRect = null;
+    if (bucket) {
+      for (var id of bucket) {
+        var r = rects.get(id);
+        if (!r) continue;
+        if (c.o === 'v' ? (c.at >= r.x && c.at < r.x + r.w) : (c.at >= r.y && c.at < r.y + r.h)) {
+          hitId = id; hitRect = r; break;
+        }
+      }
+    }
+    if (hitId < 0) {
+      return { ok: false, cuts: cuts.length, reason: 'cut ' + (ci + 1) + ' does not span one whole piece of material' };
+    }
+    var a, b2;
+    if (c.o === 'v') {
+      a = { x: hitRect.x, y: hitRect.y, w: c.at - hitRect.x, h: hitRect.h };
+      b2 = { x: c.at + k, y: hitRect.y, w: Math.max(0, hitRect.x + hitRect.w - c.at - k), h: hitRect.h };
+    } else {
+      a = { x: hitRect.x, y: hitRect.y, w: hitRect.w, h: c.at - hitRect.y };
+      b2 = { x: hitRect.x, y: c.at + k, w: hitRect.w, h: Math.max(0, hitRect.y + hitRect.h - c.at - k) };
+    }
+    dropRect(hitId, hitRect);
+    if (a.w > 0 && a.h > 0) addRect(a);
+    if (b2.w > 0 && b2.h > 0) addRect(b2);
+  }
+
+  var want = plan.pieces.concat(plan.offcuts).map(function (r) {
+    return r.x + ',' + r.y + ',' + r.w + ',' + r.h;
+  }).sort();
+  var got = [];
+  rects.forEach(function (r) { got.push(r.x + ',' + r.y + ',' + r.w + ',' + r.h); });
+  got.sort();
+  if (want.length !== got.length) {
+    return { ok: false, cuts: cuts.length, reason: 'the cuts leave ' + got.length + ' blocks, the layout needs ' + want.length };
+  }
+  for (var i = 0; i < want.length; i++) {
+    if (want[i] !== got[i]) {
+      return { ok: false, cuts: cuts.length, reason: 'block ' + (i + 1) + ' is not a piece or a leftover' };
+    }
+  }
+  return { ok: true, cuts: cuts.length, reason: '' };
 }
 
 function computeJob(sheets) {
@@ -651,10 +777,18 @@ function buildMapScene(plan, opts) {
     items.push({ t: 'rect', x: o.x, y: o.y, w: o.w, h: o.h, fill: '#E4DCE8' });
   }
 
-  // pieces, exactly where the optimiser put them
+  // pieces, exactly where the optimiser put them.
+  // A mixed layout colours each orientation differently so the legend can name them.
+  var mixed = !!(plan.groups && plan.groups.length > 1);
   for (i = 0; i < plan.pieces.length; i++) {
     var p = plan.pieces[i];
-    items.push({ t: 'rect', x: p.x, y: p.y, w: p.w, h: p.h, fill: '#FBEAED', stroke: '#C8102E', sw: 0.8, ns: true, cls: 'piece' });
+    var second = mixed && p.rot;
+    items.push({
+      t: 'rect', x: p.x, y: p.y, w: p.w, h: p.h,
+      fill: second ? '#E9EEF7' : '#FBEAED',
+      stroke: second ? '#35599B' : '#C8102E',
+      sw: 0.8, ns: true, cls: 'piece'
+    });
   }
 
   // blade passes (optional overlay), the real guillotine cuts only
@@ -707,7 +841,8 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     computePlan: computePlan, computeJob: computeJob, buildMapScene: buildMapScene,
-    mmToU: mmToU, uToMm: uToMm, fitAxis: fitAxis, guillotine: guillotine
+    mmToU: mmToU, uToMm: uToMm, fitAxis: fitAxis, guillotine: guillotine,
+    verifyGuillotine: verifyGuillotine
   };
 }
 
@@ -1067,10 +1202,12 @@ if (typeof module !== 'undefined' && module.exports) {
     var host = $('mapHost');
     if (!p || !p.ok) {
       host.innerHTML = '<div class="empty" style="padding:34px 16px">لا توجد خريطة بعد</div>';
+      if ($('mapLegend')) $('mapLegend').innerHTML = '';
       currentScene = null;
       return;
     }
     var scene = buildMapScene(p, sceneOpts({
+      padRatio: 0.08,
       cuts: showCuts,
       widthLabel: L(len(p.spec.W / 100)) + ' ' + unitTxt(),
       heightLabel: L(len(p.spec.H / 100)) + ' ' + unitTxt(),
@@ -1080,6 +1217,34 @@ if (typeof module !== 'undefined' && module.exports) {
     host.innerHTML = renderSvgScene(scene);
     var svg = host.querySelector('svg');
     if (svg) svg.setAttribute('role', 'img');
+    renderLegend(p);
+  }
+
+  /* Legend beside the drawing: one row per cut group, then the total and the
+     waste. Colours are the ones the drawing uses. */
+  function renderLegend(p) {
+    var host = $('mapLegend');
+    if (!host) return;
+    if (!p || !p.ok) { host.innerHTML = ''; return; }
+    var mixed = p.groups.length > 1;
+    var out = [];
+    p.groups.forEach(function (g) {
+      var second = mixed && g.rot;
+      out.push('<div class="lg-row">' +
+        '<i class="sw" style="background:' + (second ? '#E9EEF7' : '#FBEAED') +
+        ';border-color:' + (second ? '#35599B' : '#C8102E') + '"></i>' +
+        '<span class="lg-n">' + L(g.count) + ' قطع</span>' +
+        '<span class="lg-d dim">' + sz(g.w / 100, g.h / 100) + '</span>' +
+        (g.rot ? '<span class="lg-t">مدوّر</span>' : '') +
+        '</div>');
+    });
+    out.push('<div class="lg-row lg-tot"><span>إجمالي القطع</span><b class="tnum">' + L(p.count) + '</b></div>');
+    out.push('<div class="lg-row lg-wst"><span>الهالك</span><b class="tnum">' + L(pct(p.wastePct)) + '</b></div>');
+    out.push('<div class="lg-key">' +
+      '<span><i class="sw off"></i>فائض</span>' +
+      (p.spec.e > 0 ? '<span><i class="sw edg"></i>حافة</span>' : '') +
+      '</div>');
+    host.innerHTML = out.join('');
   }
 
   /* ------------------------------------------------------------------- PDF */
